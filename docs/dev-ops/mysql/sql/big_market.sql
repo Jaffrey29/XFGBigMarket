@@ -164,7 +164,7 @@ DROP TABLE IF EXISTS `strategy_rule`;
 --	(14,100001,NULL,1,'rule_blacklist','1','黑名单抽奖，积分兜底','2023-12-09 12:59:45','2023-12-09 13:42:23');
 
 /*!40000 ALTER TABLE `strategy_rule` ENABLE KEYS */;
-UNLOCK TABLES;
+--UNLOCK TABLES;
 
 
 
