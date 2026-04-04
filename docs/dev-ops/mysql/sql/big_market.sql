@@ -37,7 +37,7 @@ CREATE TABLE `award` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
+#**发奖策略的标识符** ，不是奖品名字！比如：增加积分、增加使用次数、增加模型等，后续根据这个标识符来对接不同的发奖逻辑；如果需要增加新的发奖类型，只需要增加新的award_key，并且在发奖逻辑中进行对接即可，无需修改数据库结构。
 LOCK TABLES `award` WRITE;
 /*!40000 ALTER TABLE `award` DISABLE KEYS */;
 
