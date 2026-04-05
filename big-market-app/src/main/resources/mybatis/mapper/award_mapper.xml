@@ -2,6 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.bugstack.infrastructure.persistent.dao.IAwardDao">
 
+    <!--
+      配合关系速记：awardDao.queryAwardList() → 代理用 namespace+id 找本 select → JDBC → resultMap 填 Award。
+      namespace=接口全名；id=方法名；column↔property。
+      教学注释请放在 </mapper> 之前；勿在文件末尾 </mapper> 后再写大段注释，避免部分环境解析异常。
+    -->
+
     <resultMap id="dataMap" type="cn.bugstack.infrastructure.persistent.po.Award">
         <id column="id" property="id"/>
         <result column="award_id" property="awardId"/>
