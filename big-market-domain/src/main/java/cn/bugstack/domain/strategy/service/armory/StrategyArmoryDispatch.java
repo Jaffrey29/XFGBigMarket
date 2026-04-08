@@ -29,24 +29,40 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
 
     @Override
     public boolean assembleLotteryStrategy(Long strategyId) {
-        // 1. 查询策略配置
-        List<StrategyAwardEntity> strategyAwardEntities = repository.queryStrategyAwardList(strategyId);
-        assembleLotteryStrategy(String.valueOf(strategyId), strategyAwardEntities);
+        // 1. 查询策略配置。不加 ruleWeight 参数：因为它是策略配置的一部分，应由领域内部自行解析，不应该让上游调用方知道内部规则细节。
+        //先写“全量装配”（必写，且最先写）
+        List<StrategyAwardEntity> strategyAwardEntities = repository.queryStrategyAwardList(strategyId);//来自 IStrategyRepository，查策略下全部奖品概率配置。
+        //第二个 assembleLotteryStrategy(...)：同类私有重载方法，负责真正生成概率表并落 Redis。
+        assembleLotteryStrategy(String.valueOf(strategyId), strategyAwardEntities);//JDK java.lang.String 静态方法，把 Long 转 String 用作 key。
 
-        // 2. 权重策略配置 - 适用于 rule_weight 权重规则配置
-        StrategyEntity strategyEntity = repository.queryStrategyEntityByStrategyId(strategyId);
-        String ruleWeight = strategyEntity.getRuleWeight();
-        if (null == ruleWeight) return true;
-
+        // 2. 权重策略配置 - 适用于 rule_weight 权重规则配置。第三块：写“是否存在权重规则”的分支
+        //全量 key：strategyId，权重 key：strategyId_4000:... / strategyId_5000:...抽奖时根据用户场景选择对应 key，随机取奖品 ID。
+        StrategyEntity strategyEntity = repository.queryStrategyEntityByStrategyId(strategyId);//这三行必须连着，先查策略主配置。
+        String ruleWeight = strategyEntity.getRuleWeight();//从 ruleModels 中提取 rule_weight。
+        if (null == ruleWeight) return true;//没有权重就到此为止（全量表已经装好了）
+        //第四块：查权重规则实体 + 空值防御，这是“配置缺失”而不是“用户请求错误”，所以抛业务异常
         StrategyRuleEntity strategyRuleEntity = repository.queryStrategyRule(strategyId, ruleWeight);
         if (null == strategyRuleEntity) {
             throw new AppException(ResponseCode.STRATEGY_RULE_WEIGHT_IS_NULL.getCode(), ResponseCode.STRATEGY_RULE_WEIGHT_IS_NULL.getInfo());
         }
+        //第五块：解析并分组装配（核心）
+        /**
+         * 你要抓住 4 个动作：
+         * 解析：rule_value 字符串 -> Map<权重组, 奖品ID列表>
+         * 克隆：new ArrayList<>(strategyAwardEntities) 防止污染原集合
+         * 过滤：removeIf 删除不在允许列表里的奖品
+         * 装配：按 strategyId_权重组 作为新 key 再装一份概率表
+         */
         Map<String, List<Integer>> ruleWeightValueMap = strategyRuleEntity.getRuleWeightValues();
         Set<String> keys = ruleWeightValueMap.keySet();
         for (String key : keys) {
             List<Integer> ruleWeightValues = ruleWeightValueMap.get(key);
             ArrayList<StrategyAwardEntity> strategyAwardEntitiesClone = new ArrayList<>(strategyAwardEntities);
+            /**
+             * 全量奖品 ID 范围是 101~109
+             * 5000 权重组只保留 102~107
+             * 所以要过滤掉 101、108、109，removeIf 是在做这件事。
+             */
             strategyAwardEntitiesClone.removeIf(entity -> !ruleWeightValues.contains(entity.getAwardId()));
             assembleLotteryStrategy(String.valueOf(strategyId).concat("_").concat(key), strategyAwardEntitiesClone);
         }
