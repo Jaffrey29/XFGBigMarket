@@ -1,12 +1,9 @@
 package cn.bugstack.test;
 
+import cn.bugstack.trigger.api.dto.RaffleAwardListRequestDTO;
+import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.test.context.junit4.SpringRunner;
-import org.springframework.boot.test.context.SpringBootTest;
-
-import java.util.function.DoubleUnaryOperator;
 
 /**
  * @author Fuzhengwei bugstack.cn @小傅哥
@@ -19,17 +16,27 @@ import java.util.function.DoubleUnaryOperator;
 public class ApiTest {
 
     @Test
-    public void test() {
-        double x  = 0.0009d;
-
-        System.out.println(convert(x));
-
+    public void test_integer(){
+        System.out.println(Integer.parseInt("109"));
     }
 
-    private double convert(double min){
+    @Test
+    public void test() {
+        RaffleAwardListRequestDTO requestDTO = new RaffleAwardListRequestDTO();
+        requestDTO.setUserId("xiaofuge");
+        requestDTO.setActivityId(100301L);
+        log.info(JSON.toJSONString(requestDTO));
+    }
+
+    public static void main(String[] args) {
+        double convert = convert(0.0018);
+        System.out.println(convert);
+    }
+
+    private static double convert(double min){
         double current = min;
         double max = 1;
-        while (current < 1){
+        while (current % 1 != 0){
             current = current * 10;
             max = max * 10;
         }

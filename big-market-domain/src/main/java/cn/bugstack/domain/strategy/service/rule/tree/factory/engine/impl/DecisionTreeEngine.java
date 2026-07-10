@@ -6,6 +6,7 @@ import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.engine.IDecisionTreeEngine;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -293,6 +294,7 @@ public class DecisionTreeEngine implements IDecisionTreeEngine {
             // 1. 先通过 treeNodeMap.get(nextNode) 找到当前节点定义
             // 2. 再通过节点定义里的 ruleKey 去逻辑节点注册表里找真正的执行类
             ILogicTreeNode logicTreeNode = logicTreeNodeGroup.get(ruleTreeNode.getRuleKey());
+            String ruleValue = ruleTreeNode.getRuleValue();
 
             // 决策节点计算
             // 节点本身只关心自己的业务判断，引擎只关心拿结果。
